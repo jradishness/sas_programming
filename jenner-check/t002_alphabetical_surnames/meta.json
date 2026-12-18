@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_alphabetical_surnames",
+  "source_file": "ALPHABETICAL.sas",
+  "source_blob_sha": "80c496fe9922968482b5038b46ddd523fed853e2",
+  "source_commit": "321ba686f44f8b2960bf9a0e23e8752a70e60839",
+  "notes": "Distribution of last-name initials; libnames pointed at WORK with 7 sample rows; ODS PDF path made relative"
+}

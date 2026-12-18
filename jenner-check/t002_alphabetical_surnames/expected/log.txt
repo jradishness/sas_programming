@@ -1,0 +1,127 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* libnames the script expects, pointed at WORK, with sample rows */
+4          libname enroll "%sysfunc(pathname(work))";
+NOTE: Libref ENROLL refers to the same physical library as WORK.
+NOTE: Libref ENROLL was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_1dbeaa9ad33d4591b5cbe20814dd1c1d/work/56f2a498-f474-40ec-9bd8-02a1bc18c6fc
+5          libname simst "%sysfunc(pathname(work))";
+NOTE: Libref SIMST refers to the same physical library as ENROLL.
+NOTE: Libref SIMST was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_1dbeaa9ad33d4591b5cbe20814dd1c1d/work/56f2a498-f474-40ec-9bd8-02a1bc18c6fc
+6          data Enrollement_dw_2020c_2census_dt;
+7            length emplid 8 location $8;
+8            input emplid location $;
+9            datalines;
+18         ;
+19         run;
+
+NOTE: The data set WORK.ENROLLEMENT_DW_2020C_2CENSUS_DT has 8 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+20         data S2020c_2census_dt;
+21           length emplid 8 name $24;
+22           input emplid name & $24.;
+23           datalines;
+31         ;
+32         run;
+
+NOTE: The data set WORK.S2020C_2CENSUS_DT has 7 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+33
+34         DATA ENROLLMENT;
+35         	set enroll.Enrollement_dw_2020c_2census_dt;
+36         	where location in ('Z-CHEC', 'Z-INSPK', 'FRSC');
+37         RUN;
+
+NOTE: There were 7 observations read from the data set ENROLL.ENROLLEMENT_DW_2020C_2CENSUS_DT.
+      WHERE location in ('Z-CHEC', 'Z-INSPK', 'FRSC');
+NOTE: The data set WORK.ENROLLMENT has 7 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+38         PROC SORT DATA=ENROLLMENT;
+39         	BY EMPLID;
+40         RUN;
+NOTE: There were 7 observations read from the data set WORK.ENROLLMENT.
+NOTE: The data set WORK.ENROLLMENT has 7 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+41         DATA SIMSTERM;
+42         	SET SIMST.S2020c_2census_dt;
+43         RUN;
+
+NOTE: There were 7 observations read from the data set SIMST.S2020C_2CENSUS_DT.
+NOTE: The data set WORK.SIMSTERM has 7 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+44         PROC SORT DATA=SIMSTERM;
+45         	BY EMPLID;
+46         RUN;
+NOTE: There were 7 observations read from the data set WORK.SIMSTERM.
+NOTE: The data set WORK.SIMSTERM has 7 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+47         DATA ENROLLED;
+48         	MERGE ENROLLMENT (IN=A) SIMSTERM;
+49         	BY EMPLID;
+50         	IF A=1;
+51         	SORT = SUBSTR(NAME, 1,1);
+52         RUN;
+
+NOTE: There were 7 observations read from the data set WORK.ENROLLMENT.
+NOTE: There were 7 observations read from the data set WORK.SIMSTERM.
+NOTE: The data set WORK.ENROLLED has 7 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+53         PROC SORT DATA=ENROLLED NODUPKEY;
+54         	BY EMPLID;
+55         RUN;
+NOTE: There were 7 observations read from the data set WORK.ENROLLED.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set WORK.ENROLLED has 6 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+56
+57         ods pdf file="alphabetical_students_S20.pdf";
+58         TITLE1 "Distribution of Last Names";
+59         title2 "SPRING 2020";
+60         PROC FREQ DATA=ENROLLED;
+61         	TABLE SORT;
+62         RUN;
+NOTE: There were 6 observations read from the data set WORK.ENROLLED.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+63         ods pdf close;
+NOTE: ODS PDF: rendering images at 150 DPI.
+NOTE: ODS PDF: wrote report to /tmp/work/r_1dbeaa9ad33d4591b5cbe20814dd1c1d/alphabetical_students_S20.pdf.

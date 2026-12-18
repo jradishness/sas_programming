@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_brcob_section_counts",
+  "source_file": "BRCOB.sas",
+  "source_blob_sha": "3b3510792c297b12f7fe43f2b76a7a450bdb2f32",
+  "source_commit": "321ba686f44f8b2960bf9a0e23e8752a70e60839",
+  "notes": "Counts sections per term for MGMT 4660; libname line redirected to WORK, 9 sample enrollment rows in autoexec"
+}

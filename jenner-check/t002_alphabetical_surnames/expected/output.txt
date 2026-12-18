@@ -1,0 +1,12 @@
+                                               Distribution of Last Names          17:10 Friday, December 18, 2026     1
+                                                      SPRING 2020
+
+                                                   The FREQ Procedure
+
+                                                                Cumulative    Cumulative
+                               SORT    Frequency     Percent     Frequency      Percent
+                               ---------------------------------------------------------
+                               A              2       33.33             2        33.33
+                               B              2       33.33             4        66.67
+                               C              1       16.67             5        83.33
+                               Y              1       16.67             6       100.00

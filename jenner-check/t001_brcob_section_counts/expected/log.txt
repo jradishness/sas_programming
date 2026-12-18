@@ -1,0 +1,139 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* sample enrollment rows written to WORK; the script libname UNT1 points at the WORK folder */
+4          data enrollement_dw_2019c_census;
+5            length subject $4 catalog_nbr $4 course $12 location $8 acad_term_desc $12 strm $4;
+6            input subject $ catalog_nbr $ course $ location $ strm $ acad_term_desc & $12.;
+7            datalines;
+12         ;
+13         run;
+
+NOTE: The data set WORK.ENROLLEMENT_DW_2019C_CENSUS has 4 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+14         data enrollement_dw_2018z_census;
+15           length subject $4 catalog_nbr $4 course $12 location $8 acad_term_desc $12 strm $4;
+16           input subject $ catalog_nbr $ course $ location $ strm $ acad_term_desc & $12.;
+17           datalines;
+21         ;
+22         run;
+
+NOTE: The data set WORK.ENROLLEMENT_DW_2018Z_CENSUS has 3 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+23         data enrollement_dw_2019gim_census;
+24           length subject $4 catalog_nbr $4 course $12 location $8 acad_term_desc $12 strm $4;
+25           input subject $ catalog_nbr $ course $ location $ strm $ acad_term_desc & $12.;
+26           datalines;
+29         ;
+30         run;
+
+NOTE: The data set WORK.ENROLLEMENT_DW_2019GIM_CENSUS has 2 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+31
+32         **************************************************
+33         Program for counting the sections per term for a given course
+34         *************************************************;
+35
+36
+37         libname unt1 "%sysfunc(pathname(work))";
+NOTE: Libref UNT1 refers to the same physical library as WORK.
+NOTE: Libref UNT1 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_d5f4f3301d92469b96e35e5446bb7336/work/c6b929a8-24db-49a8-b2c4-4b69db0589d9
+38
+39         %LET SUB = MGMT;		* easy-change Subject variable;
+40         %LET CAT = 4660;		* easy-change Course Number variable;
+41
+42         DATA FY2019;
+43         	SET UNT1.enrollement_dw_2019c_census UNT1.enrollement_dw_2018z_census UNT1.enrollement_dw_2019gim_census;	* Import relevant datasets;
+44         RUN;
+
+NOTE: There were 4 observations read from the data set UNT1.ENROLLEMENT_DW_2019C_CENSUS.
+NOTE: There were 3 observations read from the data set UNT1.ENROLLEMENT_DW_2018Z_CENSUS.
+NOTE: There were 2 observations read from the data set UNT1.ENROLLEMENT_DW_2019GIM_CENSUS.
+NOTE: The data set WORK.FY2019 has 9 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+45         DATA TOTALFY2019;		* count once for total, count later for collin;
+46         	SET FY2019;			* from total FY19 enrollment;
+47         	where subject="&SUB" AND CATALOG_NBR="&CAT";		*filter by preset variables;
+48         RUN;
+
+NOTE: There were 8 observations read from the data set WORK.FY2019.
+      WHERE (subject='MGMT') and (CATALOG_NBR='4660');
+NOTE: The data set WORK.TOTALFY2019 has 8 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+49         PROC SORT DATA=TOTALFY2019 NODUPKEY;		*remove duplicate enrollments;
+50         	BY STRM COURSE;
+51         RUN;
+NOTE: There were 8 observations read from the data set WORK.TOTALFY2019.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set WORK.TOTALFY2019 has 7 observations and 6 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+52         TITLE "TOTAL &SUB &CAT";
+53         PROC FREQ DATA=TOTALFY2019;		* report total sections by term;
+54         	TABLE ACAD_TERM_DESC;
+55         RUN;
+NOTE: There were 7 observations read from the data set WORK.TOTALFY2019.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+56         DATA COLLINFY2019;	*count again for collin;
+57         	SET FY2019;
+58         	where subject="&SUB" AND CATALOG_NBR="&CAT" AND LOCATION IN ('FRSC', 'Z-CHEC', 'Z-INSPK');	*filter by preset variables and location;
+59         	RUN;
+
+NOTE: There were 4 observations read from the data set WORK.FY2019.
+      WHERE (subject='MGMT') and (CATALOG_NBR='4660') and LOCATION in ('FRSC', 'Z-CHEC', 'Z-INSPK');
+NOTE: The data set WORK.COLLINFY2019 has 4 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+60         PROC SORT DATA=COLLINFY2019 NODUPKEY;		*remove duplicate enrollments;
+61         	BY STRM COURSE;
+62         RUN;
+NOTE: There were 4 observations read from the data set WORK.COLLINFY2019.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set WORK.COLLINFY2019 has 3 observations and 6 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+63         TITLE "COLLIN &SUB &CAT";
+64         PROC FREQ DATA=COLLINFY2019;		* report total sections by term;
+65         	TABLE ACAD_TERM_DESC;
+66         RUN;
+NOTE: There were 3 observations read from the data set WORK.COLLINFY2019.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

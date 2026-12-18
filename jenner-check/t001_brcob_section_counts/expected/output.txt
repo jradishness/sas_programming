@@ -1,0 +1,20 @@
+                                                    TOTAL MGMT 4660                17:09 Friday, December 18, 2026     1
+
+                                                   The FREQ Procedure
+
+                                                                     Cumulative    Cumulative
+                          acad_term_desc    Frequency     Percent     Frequency      Percent
+                          -------------------------------------------------------------------
+                          Fall 2018                3       42.86             3        42.86
+                          Spring 2019              2       28.57             5        71.43
+                          Summer 2019              2       28.57             7       100.00
+                                                    COLLIN MGMT 4660               17:09 Friday, December 18, 2026     2
+
+                                                   The FREQ Procedure
+
+                                                                     Cumulative    Cumulative
+                          acad_term_desc    Frequency     Percent     Frequency      Percent
+                          -------------------------------------------------------------------
+                          Fall 2018                1       33.33             1        33.33
+                          Spring 2019              1       33.33             2        66.67
+                          Summer 2019              1       33.33             3       100.00
